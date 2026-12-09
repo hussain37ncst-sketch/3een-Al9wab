@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="emerald">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عين الصواب | Ein Al-Sawab</title>
+<link id="bsCss" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar px-3 mb-3">
+  <span id="brandTitle" class="navbar-brand fw-black">🎯 عين الصواب</span>
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+    <button id="langBtn" class="btn btn-sm btn-nav" type="button">🌐 English</button>
+    <button id="muteBtn" class="btn btn-sm btn-nav" type="button" title="Sound">🔊</button>
+    <select id="themeSel" class="form-select form-select-sm w-auto sj-select" aria-label="Theme">
+      <option value="emerald" data-i18n="theme_emerald">زمردي وعنبر</option>
+      <option value="dark" data-i18n="theme_dark">الوضع الليلي</option>
+      <option value="heritage" data-i18n="theme_heritage">تراثي</option>
+    </select>
+  </div>
+</nav>
+
+<main class="container-fluid px-3 pb-4">
+  <!-- Setup view -->
+  <section id="setup" class="mx-auto" style="max-width:960px">
+    <div class="row g-3 mb-3">
+      <div class="col-md-7">
+        <div class="sj-card p-3 h-100">
+          <h5 class="mb-3" data-i18n="teams_heading">الفرق (٢ – ٤)</h5>
+          <div id="teamInputs"></div>
+          <button id="addTeam" class="btn btn-sm btn-sj-outline" type="button" data-i18n="add_team">+ إضافة فريق</button>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="sj-card p-3 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="mb-3" data-i18n="timer_heading">مؤقت السؤال</h5>
+            <div class="btn-group w-100" id="timerOpt">
+              <button class="btn btn-sj-outline active" type="button" data-t="15" data-i18n="timer_15">١٥ ثانية</button>
+              <button class="btn btn-sj-outline" type="button" data-t="30" data-i18n="timer_30">٣٠ ثانية</button>
+              <button class="btn btn-sj-outline" type="button" data-t="45" data-i18n="timer_45">٤٥ ثانية</button>
+            </div>
+          </div>
+          <div class="mt-3 small text-muted" data-i18n="difficulty_note">
+            💡 تتدرج صعوبة الأسئلة تلقائياً حسب النقاط (200 سهل ← 800 صعب).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sj-card p-3 mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <h5 class="mb-0" data-i18n="cats_heading">اختر الفئات</h5>
+          <span id="catHint" class="badge bg-accent-pill">0 / 6</span>
+        </div>
+        <div class="d-flex gap-2">
+          <button id="randCatsBtn" class="btn btn-sm btn-sj-outline" type="button" data-i18n="random_cats">🎲 اختيار عشوائي</button>
+          <button id="clearCatsBtn" class="btn btn-sm btn-sj-outline" type="button" data-i18n="clear_cats">✖ مسح التحديد</button>
+        </div>
+      </div>
+      <div id="catPick"></div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button id="startBtn" class="btn btn-lg btn-accent flex-grow-1" type="button" data-i18n="start_game">ابدأ اللعب</button>
+      <button id="openHistBtn" class="btn btn-sj-outline" type="button" data-i18n="game_history">📜 سجل الألعاب</button>
+      <button id="resetHist" class="btn btn-sj-outline" type="button" data-i18n="reset_q_history" title="Clear used questions history">مسح سجل الأسئلة</button>
+    </div>
+  </section>
+
+  <!-- Game view -->
+  <section id="game" class="d-none">
+    <div id="scoreboard" class="d-flex flex-wrap gap-2 justify-content-center mb-3"></div>
+    <div id="board"></div>
+    <div class="d-flex flex-wrap gap-2 justify-content-center my-3">
+      <button id="undoBtn" class="btn btn-warning fw-bold" type="button" data-i18n="undo">↩ تراجع عن آخر إجراء</button>
+      <button id="gameHistBtn" class="btn btn-sj-outline" type="button" data-i18n="game_history">📜 سجل الألعاب</button>
+      <button id="endBtn" class="btn btn-danger fw-bold" type="button" data-i18n="end_game">إنهاء اللعبة</button>
+    </div>
+  </section>
+</main>
+
+<!-- Question modal -->
+<div class="modal fade" id="qModal" data-bs-backdrop="static" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content sj-card text-center">
+      <div class="modal-header justify-content-between">
+        <div id="qMeta" class="fw-bold"></div>
+        <div id="qTurn" class="badge bg-warning text-dark fs-6"></div>
+      </div>
+      <div class="modal-body">
+        <div class="progress mb-2" style="height:10px"><div id="tBar" class="progress-bar"></div></div>
+        <div id="tNum" class="display-4 fw-black">15</div>
+        <div class="btn-group mb-3">
+          <button id="tStart" class="btn btn-sm btn-success" type="button" data-i18n="t_start">▶ ابدأ</button>
+          <button id="tPause" class="btn btn-sm btn-secondary" type="button" data-i18n="t_pause">⏸ إيقاف</button>
+          <button id="tReset" class="btn btn-sm btn-sj-outline" type="button" data-i18n="t_reset">↺ إعادة</button>
+        </div>
+        <h3 id="qText" class="my-3"></h3>
+        <div id="qAns" class="answer d-none"></div>
+        <button id="showAns" class="btn btn-accent mt-2" type="button" data-i18n="show_answer">إظهار الإجابة</button>
+      </div>
+      <div id="awardRow" class="modal-footer justify-content-center d-none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Podium modal -->
+<div class="modal fade" id="podiumModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content sj-card text-center p-3">
+    <h3 data-i18n="podium_title">🏆 النتيجة النهائية</h3>
+    <div id="podium" class="my-3"></div>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <a href="index.html" class="btn btn-accent" data-i18n="back_home">العودة إلى الرئيسية</a>
+      <button type="button" class="btn btn-sj-outline" onclick="location.reload()" data-i18n="new_game">لعبة جديدة</button>
+      <button type="button" id="podiumHistBtn" class="btn btn-sj-outline" data-i18n="game_history">📜 سجل الألعاب</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- Game history modal -->
+<div class="modal fade" id="gamesModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content sj-card">
+      <div class="modal-header justify-content-between">
+        <h5 class="modal-title fw-bold" data-i18n="hist_modal_title">📜 سجل ألعاب عين الصواب</h5>
+        <div class="d-flex gap-2">
+          <button id="clearAllGames" class="btn btn-sm btn-danger" type="button" data-i18n="hist_clear_all">حذف الكل</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" data-i18n="close">إغلاق</button>
+        </div>
+      </div>
+      <div id="gamesList" class="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="questions.js"></script>
+<script src="history.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
